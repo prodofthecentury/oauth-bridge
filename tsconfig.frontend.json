@@ -1,0 +1,19 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "outDir": "./public/js",
+        "rootDir": "./src/client",
+        "lib": [
+            "ES2022",
+            "DOM"
+        ],
+        "module": "ES2022",
+        "target": "ES2020"
+    },
+    "include": [
+        "src/client/**/*"
+    ],
+    "exclude": [
+        "node_modules"
+    ]
+}

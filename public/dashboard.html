@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - OAuth Bridge</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .session-id-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+        .session-id-box h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.2em;
+        }
+        .session-id-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px 15px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .copy-btn-inline {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+        .copy-btn-inline:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+        .success-banner {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.1em;
+        }
+        .success-banner .icon {
+            font-size: 2em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 OAuth Dashboard</h1>
+            <p class="subtitle">ViralAutoPoster Authentication Bridge</p>
+        </header>
+
+        <main>
+            <!-- Success Banner -->
+            <div id="success-banner" style="display:none;"></div>
+
+            <!-- Session ID Box (Critical for Desktop App) -->
+            <div id="session-box" style="display:none;" class="session-id-box">
+                <h3>🔑 Your Session ID</h3>
+                <p style="margin: 10px 0; opacity: 0.9; font-size: 0.95em;">
+                    The desktop app polls this ID to retrieve your token automatically. Keep this window open until the desktop app confirms connection.
+                </p>
+                <div class="session-id-display">
+                    <span id="session-id" style="flex: 1; word-break: break-all;"></span>
+                    <button class="copy-btn-inline" onclick="copySessionId()">📋 Copy</button>
+                </div>
+            </div>
+
+            <!-- OAuth Token Section -->
+            <div class="dashboard-section">
+                <h2>🔐 Authentication Status</h2>
+                <div id="auth-status-container"></div>
+            </div>
+
+            <!-- Token Details (Expandable) -->
+            <div id="token-details" class="dashboard-section" style="display:none;">
+                <h2>📝 Token Information</h2>
+                <div class="details-box">
+                    <p><strong>Platform:</strong> <span id="platform-name">-</span></p>
+                    <p><strong>Access Token:</strong> <span id="token-preview" style="font-family: monospace;">-</span></p>
+                    <p><strong>Refresh Token:</strong> <span id="refresh-token-preview" style="font-family: monospace;">-</span></p>
+                    <p><strong>Expires In:</strong> <span id="expires-in">-</span></p>
+                    <p><strong>Timestamp:</strong> <span id="token-timestamp">-</span></p>
+                </div>
+                <div style="margin-top: 15px; display: flex; gap: 10px;">
+                    <button class="btn btn-primary" onclick="copyAccessToken()">📋 Copy Access Token</button>
+                    <button class="btn btn-secondary" onclick="toggleTokenReveal()">👁️ Reveal Full Token</button>
+                </div>
+            </div>
+
+            <!-- Desktop App Instructions -->
+            <div class="dashboard-section">
+                <h2>🖥️ For ViralAutoPoster Desktop App Users</h2>
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #667eea;">
+                    <h3 style="margin-top: 0;">How It Works:</h3>
+                    <ol style="line-height: 1.8;">
+                        <li><strong>Click "Add Account"</strong> in ViralAutoPoster</li>
+                        <li><strong>Your browser opens</strong> to this page with a unique session ID</li>
+                        <li><strong>Complete OAuth</strong> by clicking a platform above</li>
+                        <li><strong>Desktop app polls automatically</strong> and receives your token</li>
+                        <li><strong>Done!</strong> You can close this window once connected</li>
+                    </ol>
+                    <p style="margin-bottom: 0; color: #666; font-style: italic;">
+                        💡 Tip: The session ID expires after 5 minutes for security. If timeout occurs, simply restart the process in the desktop app.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Connect Platforms -->
+            <div class="dashboard-section">
+                <h2>🌐 Connect a Platform</h2>
+                <p style="margin-bottom: 20px;">Click below to authenticate with your social media account:</p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                    <a href="#" class="btn btn-primary" onclick="connectPlatform('tiktok'); return false;">TikTok</a>
+                    <a href="#" class="btn btn-secondary" onclick="connectPlatform('youtube'); return false;">YouTube</a>
+                    <a href="#" class="btn btn-secondary" onclick="connectPlatform('instagram'); return false;">Instagram</a>
+                    <a href="#" class="btn btn-secondary" onclick="connectPlatform('facebook'); return false;">Facebook</a>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>
+                <a href="/">Home</a> |
+                <a href="/privacy">Privacy</a> |
+                <a href="/terms">Terms</a>
+            </p>
+            <p class="copyright">© 2025 ProdOfTheCentury - OAuth Bridge v2.0</p>
+        </footer>
+    </div>
+
+    <script src="/js/dashboard.js"></script>
+</body>
+
+</html>
